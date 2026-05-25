@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FindLaika - Contacto de Emergencia</title>
+   
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ==========================================================================
+           VARIABLES DE DISEÑO AESTHETIC (PALETA ZEN-TECH / OSCURA Y ACENTOS)
+           ========================================================================== */
+        :root {
+            --bg-main: #0b0c10;          /* Fondo oscuro profundo */
+            --bg-card: rgba(31, 40, 51, 0.65); /* Contenedor gris premium con transparencia tipo cristal */
+            --text-main: #ffffff;        /* Texto brillante principal */
+            --text-muted: #c5a880;       /* Texto descriptivo dorado arena */
+            --accent: #ffb703;           /* Dorado FindLaika */
+            --accent-glow: rgba(255, 183, 3, 0.35);
+            --success: #2a9d8f;          /* Verde médico estable */
+            --danger: #e63946;           /* Rojo alerta crítico */
+            --neutral-gray: #455a64;
+            --font-main: 'Space Grotesk', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-image: url('metodo pago.jpeg'); 
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        /* Contenedor Maestro de Aplicación Estilo Smartphone/Tablet */
+        .app-window {
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================================================
+           1. INTERFAZ: TARJETA DE IDENTIFICACIÓN DE MASCOTA CON EFECTO CRISTAL
+           ========================================================================== */
+        .pet-id-card {
+            /* Efecto de Cristal (Glassmorphism) */
+            background: var(--bg-card);
+            border-radius: 32px;
+            backdrop-filter: blur(14px); /* Desenfoque profundo estilo gota de agua/vidrio */
+            -webkit-backdrop-filter: blur(14px);
+            border: 2px solid rgba(255, 255, 255, 0.15); /* Reflejo de borde transparente */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4); 
+            padding: 25px;
+            text-align: center;
+            animation: slideUpFade 0.5s ease-out;
+        }
+
+        /* Foto de la Mascota */
+        .pet-photo-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid var(--accent);
+            box-shadow: 0 0 15px var(--accent-glow);
+            margin: 0 auto 15px; 
+        }
+
+        .pet-photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Título Principal */
+        .pet-name-title {
+            font-size: 1.8em;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        /* Ficha Digital de la Mascota */
+        .pet-info-ficha {
+            background: rgba(21, 26, 33, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .ficha-header {
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .ficha-items {
+            list-style: none;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+
+        .ficha-items li {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Mensaje de Emergencia */
+        .emergency-banner {
+            background: linear-gradient(145deg, rgba(230, 57, 70, 0.15) 0%, rgba(230, 57, 70, 0.3) 100%);
+            border: 2px solid var(--danger);
+            border-radius: 12px;
+            color: #ff4d5a;
+            font-weight: 700;
+            padding: 12px;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            animation: breatheBorder 2s infinite alternate;
+        }
+
+        /* Datos de Contacto del Dueño */
+        .owner-contact-ficha {
+            background: rgba(21, 26, 33, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 15px;
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .owner-header {
+            font-weight: 600;
+            font-size: 0.9em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .owner-items {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        .owner-items li {
+            font-size: 0.85em;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Botón de Llamada */
+        .btn-call-gold {
+            width: 100%;
+            background: var(--accent);
+            color: #000000;
+            border: none;
+            padding: 16px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1em;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px var(--accent-glow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none; 
+        }
+
+        .btn-call-gold:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 183, 3, 0.5);
+        }
+
+        /* ==========================================================================
+           ANIMACIONES CSS
+           ========================================================================== */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes breatheBorder {
+            0% { border-color: var(--danger); box-shadow: 0 0 5px rgba(230, 57, 70, 0.3); }
+            100% { border-color: #ff6b6b; box-shadow: 0 0 15px rgba(230, 57, 70, 0.6); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-window">
+        
+        <div class="pet-id-card">
+            
+            <div class="pet-photo-container">
+                <img src="images.png" alt="Foto de la mascota" id="petPhoto"> 
+            </div>
+            
+            <h1 class="pet-name-title" id="petName">--</h1>
+            
+            <div class="pet-info-ficha">
+                <div class="ficha-header">FICHA DIGITAL DE MASCOTA</div>
+                <ul class="ficha-items">
+                    <li>Nombre: <span id="idPetName">--</span></li>
+                    <li>Edad: <span id="idPetAge">-- años</span></li>
+                    <li>Peso: <span id="idPetWeight">-- kg</span></li>
+                    <li>Raza: <span id="idPetBreed">--</span></li>
+                    <li style="grid-column: span 2;">Enfermedades/Alergias: <span id="idPetAlgs">--</span></li>
+                </ul>
+            </div>
+            
+            <div class="emergency-banner">
+                ¡ME ENCONTRASTE! AYÚDAME A VOLVER A CASA
+            </div>
+            
+            <div class="owner-contact-ficha">
+                <div class="owner-header">DATOS DE CONTACTO DE DUEÑO</div>
+                <ul class="owner-items">
+                    <li>Nombre de Dueño: <span id="idOwnerName">--</span></li>
+                    <li>Teléfono de Contacto: <span id="idOwnerPhone">--</span></li>
+                    <li style="grid-column: span 2;">Domicilio: <span id="idOwnerAddress">--</span></li>
+                </ul>
+            </div>
+            
+            <a href="#" class="btn-call-gold" id="btnCall">📞 LLAMAR AL DUEÑO</a>
+            
+        </div> </div> <script>
+        // --- VARIABLES DE DATOS SIMULADOS ---
+        const oName = "Ing. Roberto Martínez";
+        const oPhone = "6691234567";
+        const oAddress = "Calle Rosales #10, Centro, El Rosario, Sinaloa";
+        
+        // Coloca el nombre exacto de la foto de la mascota que vas a usar en tu hosting
+        const mPhoto = "images.png"; 
+        const mName = "Laika";
+        const mAge = "4";
+        const mWeight = "15";
+        const mBreed = "Mezcla Golden Retriever";
+        const mAlgs = "Alergia al gluten y picaduras de abeja";
+
+        // --- ENLACES AL ÁRBOL DOM ---
+        const labelNameMain = document.getElementById("petName");
+        const idLabelPetName = document.getElementById("idPetName");
+        const idLabelPetAge = document.getElementById("idPetAge");
+        const idLabelPetWeight = document.getElementById("idPetWeight");
+        const idLabelPetBreed = document.getElementById("idPetBreed");
+        const idLabelPetAlgs = document.getElementById("idPetAlgs");
+        const labelPhoto = document.getElementById("petPhoto");
+
+        const idLabelOwnerName = document.getElementById("idOwnerName");
+        const idLabelOwnerPhone = document.getElementById("idOwnerPhone");
+        const idLabelOwnerAddress = document.getElementById("idOwnerAddress");
+        const btnCall = document.getElementById("btnCall");
+
+        // --- INYECCIÓN DE DATOS EN CALIENTE ---
+        function cargarDatosSimulados() {
+            if(labelPhoto) labelPhoto.src = mPhoto;
+            if(labelNameMain) labelNameMain.innerText = mName;
+            if(idLabelPetName) idLabelPetName.innerText = mName;
+            if(idLabelPetAge) idLabelPetAge.innerText = mAge + " años";
+            if(idLabelPetWeight) idLabelPetWeight.innerText = mWeight + " kg";
+            if(idLabelPetBreed) idLabelPetBreed.innerText = mBreed;
+            if(idLabelPetAlgs) idLabelPetAlgs.innerText = mAlgs;
+
+            if(idLabelOwnerName) idLabelOwnerName.innerText = oName;
+            if(idLabelOwnerPhone) idLabelOwnerPhone.innerText = oPhone;
+            if(idLabelOwnerAddress) idLabelOwnerAddress.innerText = oAddress;
+            if(btnCall) btnCall.href = "tel:" + oPhone; 
+        }
+
+        // Inicializador automático al cargar la ventana
+        window.addEventListener('load', cargarDatosSimulados);
+    </script>
+</body>
+</html>
